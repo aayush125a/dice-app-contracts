@@ -1,4 +1,4 @@
-import { ethers } from "hardhat";
+const { ethers } = require("hardhat");
 
 async function main() {
   const [deployer] = await ethers.getSigners();
@@ -8,28 +8,26 @@ async function main() {
   console.log("\n1. Deploying StreakContract...");
   const Streak = await ethers.getContractFactory("StreakContract");
   const streak = await Streak.deploy();
-  await streak.waitForDeployment();
-  const streakAddr = await streak.getAddress();
-  console.log("StreakContract deployed:", streakAddr);
+  await streak.deployed();
+  console.log("StreakContract deployed:", streak.address);
 
   // 2. Deploy GameContract
   console.log("\n2. Deploying GameContract...");
   const Game = await ethers.getContractFactory("GameContract");
-  const game = await Game.deploy(streakAddr);
-  await game.waitForDeployment();
-  const gameAddr = await game.getAddress();
-  console.log("GameContract deployed:", gameAddr);
+  const game = await Game.deploy(streak.address);
+  await game.deployed();
+  console.log("GameContract deployed:", game.address);
 
-  // 3. Transfer StreakContract ownership to GameContract
+  // 3. Transfer ownership
   console.log("\n3. Wiring contracts...");
-  const tx = await streak.transferOwnership(gameAddr);
+  const tx = await streak.transferOwnership(game.address);
   await tx.wait();
   console.log("Done! StreakContract owned by GameContract");
 
   console.log("\n─────────────────────────────────");
   console.log("SAVE THESE ADDRESSES:");
-  console.log("STREAK:", streakAddr);
-  console.log("GAME:  ", gameAddr);
+  console.log("STREAK:", streak.address);
+  console.log("GAME:  ", game.address);
   console.log("─────────────────────────────────");
 }
 
